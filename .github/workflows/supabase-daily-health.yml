@@ -1,0 +1,40 @@
+name: Supabase Daily Health Check
+
+on:
+  schedule:
+    # Three checks per day: 08:17, 16:17, and 00:17 WIB (UTC+7)
+    - cron: "17 1,9,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Supabase RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+            echo "Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY repository secret."
+            exit 1
+          fi
+
+          code=$(curl --silent --show-error --output /tmp/health.json --write-out "%{http_code}" \
+            --request POST "${SUPABASE_URL}/rest/v1/rpc/health_check" \
+            --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            --header "Content-Type: application/json" \
+            --data '{}')
+
+          cat /tmp/health.json
+          echo
+
+          case "$code" in
+            2*) echo "Supabase health check succeeded (HTTP $code)." ;;
+            *) echo "Supabase health check failed (HTTP $code)." ; exit 1 ;;
+          esac
