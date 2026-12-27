@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111418">
+<title>Sales Incentive Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0d1014;--panel:#151a20;--panel2:#1b222a;--line:#29323c;--text:#edf1f5;--muted:#8e9aa8;--green:#36c58b;--green2:#163d30;--red:#ef7373;--amber:#e8b75d;--silver:#c3ccd5;--shadow:0 18px 50px #0006}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#29333d 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{color:#aeb9c4;text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:800}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#dce4eb,#66727e);color:#10151a;display:grid;place-items:center;font-weight:900;box-shadow:0 7px 22px #0005}.brand-name{font-weight:800;letter-spacing:.02em}.brand-sub{font-size:11px;color:var(--muted)}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(100%,470px);background:linear-gradient(160deg,#1b222a,#12171d);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow)}.auth-head{margin-bottom:26px}.auth-head h1{font-size:26px;letter-spacing:-.04em;margin:24px 0 5px}.auth-head p{margin:0;color:var(--muted)}.field{display:grid;gap:7px;margin-bottom:15px}.field label{font-size:12px;color:#b9c3cd;font-weight:650}.field input,.field select,.field textarea,.search{width:100%;background:#0e1318;border:1px solid #303a45;border-radius:11px;color:var(--text);padding:12px 13px;outline:none;transition:.2s}.field textarea{min-height:85px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#57b992;box-shadow:0 0 0 3px #36c58b18}.btn{border:1px solid transparent;border-radius:11px;padding:11px 15px;font-weight:750;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:disabled{opacity:.55;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,#47d49a,#229c6c);color:#06170f;box-shadow:0 8px 20px #1ca56b26}.btn-secondary{background:#252e37;border-color:#35414d;color:#e5ebf0}.btn-ghost{background:transparent;border-color:#35414d;color:#c6d0d9}.btn-danger{background:#3b2024;border-color:#67343b;color:#ffb4b4}.btn-block{width:100%}.auth-switch{text-align:center;color:var(--muted);margin:18px 0 0}.link-btn{background:none;border:0;color:#70d8ac;font-weight:750;padding:0}.notice{border:1px solid #38434e;background:#1a222a;padding:12px 14px;border-radius:12px;color:#c4ced7;font-size:12px;margin:14px 0}.notice.success{border-color:#285a47;background:#132b22}.notice.warn{border-color:#69542e;background:#2b2418}.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:#11161c;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:25px;position:sticky;top:0;height:100vh}.nav-group{display:grid;gap:5px}.nav-label{font-size:10px;letter-spacing:.14em;color:#697582;font-weight:800;padding:0 12px 7px}.nav-btn{border:0;background:transparent;color:#aeb9c4;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:11px;font-weight:650}.nav-btn:hover,.nav-btn.active{background:#202a32;color:#f1f5f8}.nav-btn.active{box-shadow:inset 3px 0 #42cb91}.nav-ico{width:20px;text-align:center;color:#8e9ba8}.sidebar-bottom{margin-top:auto}.user-mini{padding:12px;border:1px solid var(--line);border-radius:13px;background:#171e25;overflow:hidden}.user-mini strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.main{min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#11161cbb;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.topbar h2{font-size:17px;margin:0}.top-right{display:flex;align-items:center;gap:12px}.avatar{width:34px;height:34px;border-radius:50%;background:#2c3b45;display:grid;place-items:center;color:#c9f5df;font-weight:800}.content{padding:30px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}.page-head h1{font-size:27px;letter-spacing:-.04em;margin:4px 0}.page-head p{margin:0;color:var(--muted)}.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.stat,.card{background:linear-gradient(145deg,#1a2129,#141a20);border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 25px #0002}.stat{padding:19px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.stat-icon{width:33px;height:33px;border-radius:10px;background:#26343a;display:grid;place-items:center;color:#8fe0ba}.stat-value{font-size:25px;font-weight:850;letter-spacing:-.04em;margin-top:13px;overflow-wrap:anywhere}.stat-foot{font-size:11px;color:var(--muted);margin-top:4px}.card{padding:20px;margin-bottom:17px}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.card-head h3{font-size:15px;margin:0}.card-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:14px}.toolbar .search{max-width:270px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #28313a;white-space:nowrap}th{background:#1b232b;color:#8f9ba8;font-size:10px;text-transform:uppercase;letter-spacing:.1em}td{font-size:12px;color:#d9e0e6}tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:28px}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;background:#26313a;color:#c3cdd6}.pill.green{background:#173a2d;color:#79e0b1}.pill.amber{background:#3b301b;color:#f0c979}.pill.red{background:#402328;color:#ffaaaa}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.form-grid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap}.mobile-menu{display:none}.toast{position:fixed;right:22px;bottom:22px;z-index:20;background:#202a32;border:1px solid #3b4b57;color:#edf4f7;border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 32px));animation:rise .25s ease}.toast.error{border-color:#784047}.toast.ok{border-color:#347b5d}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.loading{opacity:.6;pointer-events:none}.split{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.inline-help{font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:12px}.menu-overlay{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:15;left:-270px;width:250px;transition:left .22s;box-shadow:var(--shadow)}.sidebar.open{left:0}.menu-overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:14}.mobile-menu{display:inline-flex}.topbar{height:64px;padding:0 16px}.topbar h2{font-size:15px}.content{padding:20px 15px}.page-head{align-items:flex-start;flex-direction:column}.page-head h1{font-size:23px}.stats{gap:10px}.stat{padding:14px}.stat-value{font-size:20px}.card{padding:15px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.auth-card{padding:23px}.top-right .user-label{display:none}}
+</style>
+</head>
+<body>
+<div id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="brand"><div class="brand-mark">SI</div><div><div class="brand-name">SALES INCENTIVE</div><div class="brand-sub">TRACKER · MANAGEMENT PORTAL</div></div></div>
+      <h1 id="authTitle">Selamat datang kembali</h1>
+      <p id="authSubtitle">Masuk untuk melihat dashboard insentif.</p>
+    </div>
+    <div id="authAlert" class="notice hidden"></div>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required></div>
+      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
+      <button class="btn btn-primary btn-block" type="submit">Masuk ke Dashboard <span>→</span></button>
+    </form>
+    <form id="registerForm" class="hidden">
+      <div class="field"><label>Nama lengkap</label><input id="regName" required maxlength="100" placeholder="Nama lengkap"></div>
+      <div class="field"><label>Email</label><input id="regEmail" type="email" required placeholder="nama@email.com"></div>
+      <div class="field"><label>Password (minimal 8 karakter)</label><input id="regPassword" type="password" minlength="8" required placeholder="Buat password"></div>
+      <div class="field"><label>Nomor WhatsApp</label><input id="regWhatsapp" required placeholder="08xxxxxxxxxx"></div>
+      <div class="field"><label>Nama bank</label><input id="regBank" required placeholder="Contoh: BCA"></div>
+      <div class="field"><label>Nama pemilik rekening</label><input id="regBankName" required placeholder="Sesuai buku rekening"></div>
+      <div class="field"><label>Nomor rekening</label><input id="regBankNumber" required inputmode="numeric" placeholder="Nomor rekening"></div>
+      <button class="btn btn-primary btn-block" type="submit">Kirim Pendaftaran</button>
+      <p class="inline-help" style="margin:12px 0 0">Akun baru menunggu persetujuan Admin sebelum dapat melihat dashboard.</p>
+    </form>
+    <p class="auth-switch"><span id="switchText">Belum punya akun?</span> <button class="link-btn" id="switchAuth" type="button">Daftar orang toko</button></p>
+    <div class="notice">Akses dashboard hanya untuk akun yang telah disetujui Admin.</div>
+  </div>
+</div>
+
+<div id="appView" class="app hidden">
+  <div id="menuOverlay" class="menu-overlay"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><div class="brand-mark">SI</div><div><div class="brand-name">SALES INCENTIVE</div><div class="brand-sub">TRACKER</div></div></div>
+    <div id="adminNav" class="nav-group hidden">
+      <div class="nav-label">WORKSPACE ADMIN</div>
+      <button class="nav-btn active" data-page="overview"><span class="nav-ico">◫</span>Ringkasan</button>
+      <button class="nav-btn" data-page="transactions"><span class="nav-ico">▤</span>Transaksi</button>
+      <button class="nav-btn" data-page="payments"><span class="nav-ico">◈</span>Pembayaran Bonus</button>
+      <button class="nav-btn" data-page="stores"><span class="nav-ico">⌂</span>Kelola Toko</button>
+      <button class="nav-btn" data-page="products"><span class="nav-ico">▦</span>Jenis Produk</button>
+      <button class="nav-btn" data-page="members"><span class="nav-ico">♙</span>Pendaftaran</button>
+      <button class="nav-btn" data-page="settings"><span class="nav-ico">⚙</span>Pengaturan Komisi</button>
+      <button class="nav-btn" data-page="announcements"><span class="nav-ico">◉</span>Pengumuman</button>
+      <button class="nav-btn" data-page="logs"><span class="nav-ico">≡</span>Log Aktivitas</button>
+    </div>
+    <div id="recipientNav" class="nav-group hidden">
+      <div class="nav-label">DASHBOARD</div>
+      <button class="nav-btn active" data-page="overview"><span class="nav-ico">◫</span>Ringkasan Bonus</button>
+      <button class="nav-btn" data-page="transactions"><span class="nav-ico">▤</span>Riwayat Transaksi</button>
+      <button class="nav-btn" data-page="payments"><span class="nav-ico">◈</span>Riwayat Pembayaran</button>
+      <button class="nav-btn" data-page="announcements"><span class="nav-ico">◉</span>Pengumuman</button>
+    </div>
+    <div class="sidebar-bottom"><div class="user-mini"><div class="small muted">LOGIN SEBAGAI</div><strong id="sideName">-</strong><div id="sideRole" class="small muted">-</div><button class="btn btn-ghost btn-block" id="logoutBtn" style="margin-top:12px">Keluar akun</button></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px"><button id="menuBtn" class="btn btn-ghost mobile-menu" aria-label="Buka menu">☰</button><div><div class="eyebrow">SALES INCENTIVE TRACKER</div><h2 id="topTitle">Ringkasan</h2></div></div>
+      <div class="top-right"><span class="user-label small muted" id="topUser">-</span><div class="avatar" id="avatar">S</div></div>
+    </header>
+    <section id="pageContent" class="content"></section>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://fzpqbzppcvqwoapdmthc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_vs0cjA04VAp64PvyvmIIyg_3YcGxBIJ';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+  });
+  const $ = id => document.getElementById(id);
+  const state = { user:null, profile:null, page:'overview', stores:[], products:[], transactions:[], payments:[], profiles:[], announcements:[], settings:null };
+  const titles = {overview:'Ringkasan',transactions:'Transaksi',payments:'Pembayaran Bonus',stores:'Kelola Toko',products:'Jenis Produk',members:'Pendaftaran Orang Toko',settings:'Pengaturan Komisi',announcements:'Pengumuman',logs:'Log Aktivitas'};
+  const money = n => 'Rp' + new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+  const dateFmt = d => d ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '-';
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today = () => new Date().toLocaleDateString('en-CA');
+  function toast(msg,type='ok'){const el=$('toast');el.textContent=msg;el.className='toast '+(type==='error'?'error':'ok');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),4200)}
+  function showAuthAlert(msg,type='warn'){const el=$('authAlert');el.textContent=msg;el.className='notice '+(type==='success'?'success':'warn')}
+  function hideAuthAlert(){$('authAlert').classList.add('hidden')}
+  function fmtInput(el){let digits=el.value.replace(/\D/g,'');el.value=digits?new Intl.NumberFormat('id-ID').format(Number(digits)):''}
+  function rawMoney(value){return Number(String(value||'').replace(/\D/g,''))}
+  function setBusy(form,busy){form.classList.toggle('loading',busy);form.querySelectorAll('button').forEach(b=>b.disabled=busy)}
+  function statusPill(status){const s=String(status||'').toLowerCase();const cls=s==='approved'||s==='paid'?'green':s==='pending'||s==='unpaid'?'amber':s==='rejected'||s==='suspended'?'red':'';return `<span class="pill ${cls}">${esc(status||'-')}</span>`}
+  function stat(label,value,icon,foot='') {return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`}
+  async function logAction(action,type,id,details={}){try{await db.from('activity_logs').insert({actor_id:state.user.id,action,entity_type:type,entity_id:id?String(id):null,details})}catch(e){console.warn('Log:',e.message)}}
+  async function loadProfile(user){
+    const {data,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error('Profil akun belum terbentuk. Hubungi Admin.');
+    state.profile=data;state.user=user;
+    if(data.account_status!=='approved'){await db.auth.signOut();state.user=null;state.profile=null;showAuthAlert(data.account_status==='pending'?'Pendaftaran diterima dan sedang menunggu persetujuan Admin.':'Akun belum dapat mengakses dashboard. Silakan hubungi Admin.');return false}
+    enterApp();return true;
+  }
+  async function enterApp(){
+    $('authView').classList.add('hidden');$('appView').classList.remove('hidden');
+    const admin=state.profile.role==='admin';
+    $('adminNav').classList.toggle('hidden',!admin);$('recipientNav').classList.toggle('hidden',admin);
+    $('sideName').textContent=state.profile.full_name||state.user.email;$('sideRole').textContent=admin?'ADMIN':'ORANG TOKO';
+    $('topUser').textContent=state.profile.full_name||state.user.email;$('avatar').textContent=(state.profile.full_name||'S').trim().charAt(0).toUpperCase();
+    await loadAll();renderPage('overview');
+  }
+  async function loadAll(){
+    const jobs=[
+      db.from('stores').select('*').order('name'),
+      db.from('products').select('*').order('name'),
+      db.from('transactions').select('*,stores(name),products(name)').order('transaction_date',{ascending:false}).limit(500),
+      db.from('payments').select('*').order('payment_date',{ascending:false}).limit(300),
+      db.from('announcements').select('*').order('created_at',{ascending:false}).limit(100)
+    ];
+    if(state.profile.role==='admin') jobs.push(db.from('profiles').select('*').order('created_at',{ascending:false}),db.from('commission_settings').select('*').order('created_at',{ascending:false}).limit(1));
+    const results=await Promise.all(jobs);
+    results.forEach((r,i)=>{if(r.error)throw r.error});
+    [state.stores,state.products,state.transactions,state.payments,state.announcements]=results.slice(0,5).map(r=>r.data||[]);
+    if(state.profile.role==='admin'){state.profiles=results[5].data||[];state.settings=results[6].data?.[0]||null}
+  }
+  async function refresh(){await loadAll();renderPage(state.page)}
+  function renderPage(page){
+    state.page=page;$('topTitle').textContent=titles[page]||'Dashboard';
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+    $('sidebar').classList.remove('open');$('menuOverlay').classList.remove('show');
+    const fn={overview:renderOverview,transactions:renderTransactions,payments:renderPayments,stores:renderStores,products:renderProducts,members:renderMembers,settings:renderSettings,announcements:renderAnnouncements,logs:renderLogs}[page];
+    if(fn)fn();
+  }
+  function renderOverview(){
+    const total=state.transactions.filter(t=>!t.is_voided).reduce((a,t)=>a+Number(t.bonus_amount),0);
+    const paid=state.payments.reduce((a,p)=>a+Number(p.amount),0),unpaid=total-paid;
+    const sales=state.transactions.filter(t=>!t.is_voided).reduce((a,t)=>a+Number(t.nominal_amount),0);
+    const recent=state.transactions.slice(0,7);
+    const admin=state.profile.role==='admin';
+    $('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">OVERVIEW</div><h1>${admin?'Selamat datang, Admin':'Ringkasan insentif'}</h1><p>${admin?'Pantau transaksi dan pengelolaan bonus seluruh toko.':'Berikut ringkasan bonus dari seluruh toko.'}</p></div>${admin?'<button class="btn btn-primary" data-go="transactions">＋ Input Transaksi</button>':''}</div>
+    <div class="grid stats">${stat('TOTAL BONUS',money(total),'✦','Akumulasi bonus aktif')}${stat('SUDAH DIBAYAR',money(paid),'↗','Total pencairan tercatat')}${stat('BELUM DIBAYAR',money(unpaid),'◷','Sisa bonus tersedia')}${stat(admin?'NOMINAL TRANSAKSI':'JUMLAH TRANSAKSI',admin?money(sales):state.transactions.filter(t=>!t.is_voided).length,'▤',admin?'Total nominal penjualan':'Seluruh toko')}</div>
+    <div class="card"><div class="card-head"><div><h3>Transaksi terbaru</h3><p>Riwayat transaksi dari seluruh toko</p></div><button class="btn btn-ghost" data-go="transactions">Lihat semua →</button></div>${transactionTable(recent,false)}</div>
+    <div class="card"><div class="card-head"><div><h3>Pengumuman terbaru</h3><p>Informasi dari Admin</p></div></div>${announcementList(state.announcements.slice(0,3))}</div>`;
+    bindGo();
+  }
+  function transactionTable(rows,admin){
+    if(!rows.length)return '<div class="empty">Belum ada transaksi.</div>';
+    return `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Toko</th><th>Produk</th><th>Jenis Pengajuan</th><th>Nominal</th><th>Promo</th><th>Bonus</th>${admin?'<th>Status</th><th>Aksi</th>':''}</tr></thead><tbody>${rows.map(t=>`<tr><td>${dateFmt(t.transaction_date)}</td><td>${esc(t.stores?.name||'-')}</td><td>${esc(t.products?.name||'-')}</td><td>${t.application_type==='new_member'?'<span class="pill green">New Member · 0,5%</span>':'<span class="pill">Member · 0,3%</span>'}</td><td>${money(t.nominal_amount)}</td><td>${t.is_promo?'<span class="pill amber">Ya · 60%</span>':'<span class="pill">Tidak · 100%</span>'}</td><td><strong style="color:#83e0b5">${money(t.bonus_amount)}</strong></td>${admin?`<td>${t.is_voided?statusPill('Dibatalkan'):statusPill('Aktif')}</td><td>${!t.is_voided?`<button class="btn btn-danger" data-void="${t.id}" style="padding:6px 9px;font-size:10px">Batalkan</button>`:'-'}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function renderTransactions(){
+    const admin=state.profile.role==='admin';
+    $('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">RECORD MANAGEMENT</div><h1>${admin?'Kelola transaksi':'Riwayat transaksi'}</h1><p>${admin?'Catat transaksi dan hitung bonus secara otomatis.':'Semua transaksi yang menjadi dasar perhitungan bonus.'}</p></div></div>
+    ${admin?`<div class="card"><div class="card-head"><div><h3>Input transaksi baru</h3><p>Aturan komisi akan disimpan sebagai snapshot saat transaksi dibuat.</p></div></div>
+    ${!state.stores.length||!state.products.length?'<div class="notice warn">Tambahkan minimal satu toko dan jenis produk sebelum memasukkan transaksi.</div>':''}
+    <form id="transactionForm"><div class="form-grid">
+      <div class="field"><label>Tanggal transaksi</label><input id="txDate" type="date" value="${today()}" required></div>
+      <div class="field"><label>Nama toko</label><select id="txStore" required><option value="">Pilih toko</option>${state.stores.filter(s=>s.is_active).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Jenis produk</label><select id="txProduct"><option value="">Pilih produk (opsional)</option>${state.products.filter(p=>p.is_active).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Nominal transaksi (Rupiah)</label><input id="txAmount" inputmode="numeric" placeholder="Contoh: 10.000.000" required></div>
+      <div class="field"><label>Jenis pengajuan</label><select id="txApplicationType" required><option value="member">Member — bonus 0,3%</option><option value="new_member">New Member / Pengajuan Baru — bonus 0,5%</option></select></div>
+      <div class="field"><label>Promo</label><select id="txPromo"><option value="false">Tidak — 100%</option><option value="true">Ya — 60%</option></select></div>
+      <div class="field"><label>Catatan (opsional)</label><input id="txNote" maxlength="500" placeholder="Catatan transaksi"></div>
+    </div><div class="notice">Bonus dihitung oleh database menggunakan pengaturan komisi aktif. Nilai transaksi dan aturan komisi disimpan sebagai catatan transaksi.</div><button class="btn btn-primary" type="submit" ${!state.stores.length?'disabled':''}>Simpan Transaksi</button></form></div>`:''}
+    <div class="card"><div class="card-head"><div><h3>Daftar transaksi</h3><p>${state.transactions.length} data terakhir yang dimuat</p></div></div><div class="toolbar"><input class="search" id="txSearch" placeholder="Cari toko atau produk..."><select id="txStoreFilter" class="search"><option value="">Semua toko</option>${state.stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div id="txTable">${transactionTable(state.transactions,admin)}</div></div>`;
+    const amount=$('txAmount');if(amount)amount.addEventListener('input',()=>fmtInput(amount));
+    const form=$('transactionForm');if(form)form.addEventListener('submit',saveTransaction);
+    const search=$('txSearch'),filter=$('txStoreFilter');
+    const apply=()=>{const q=(search.value||'').toLowerCase(),sid=filter.value;const rows=state.transactions.filter(t=>(!sid||t.store_id===sid)&&(`${t.stores?.name||''} ${t.products?.name||''}`).toLowerCase().includes(q));$('txTable').innerHTML=transactionTable(rows,admin);bindVoid()};
+    search?.addEventListener('input',apply);filter?.addEventListener('change',apply);bindVoid();
+  }
+  async function saveTransaction(e){
+    e.preventDefault();const amount=rawMoney($('txAmount').value);
+    if(!amount||amount<=0)return toast('Nominal transaksi harus lebih dari nol.','error');
+    const btn=e.submitter;btn.disabled=true;
+    const payload={transaction_date:$('txDate').value,store_id:$('txStore').value,product_id:$('txProduct').value||null,nominal_amount:amount,application_type:$('txApplicationType').value,is_promo:$('txPromo').value==='true',note:$('txNote').value.trim()};
+    const {error}=await db.from('transactions').insert(payload);
+    btn.disabled=false;if(error)return toast(error.message,'error');
+    await logAction('Menambahkan transaksi','transactions',null,{nominal_amount:amount});toast('Transaksi berhasil disimpan.');await refresh();
+  }
+  function bindVoid(){document.querySelectorAll('[data-void]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Batalkan transaksi ini? Data tetap disimpan dalam riwayat.'))return;const {error}=await db.from('transactions').update({is_voided:true}).eq('id',b.dataset.void);if(error)return toast(error.message,'error');await logAction('Membatalkan transaksi','transactions',b.dataset.void);toast('Transaksi dibatalkan.');await refresh()}))}
+  function renderPayments(){
+    const admin=state.profile.role==='admin',total=state.transactions.filter(t=>!t.is_voided).reduce((a,t)=>a+Number(t.bonus_amount),0),paid=state.payments.reduce((a,p)=>a+Number(p.amount),0),unpaid=total-paid;
+    $('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">PAYOUT MANAGEMENT</div><h1>${admin?'Pembayaran bonus':'Riwayat pembayaran'}</h1><p>${admin?'Catat pembayaran penuh maupun sebagian.':'Lihat seluruh riwayat pencairan bonus.'}</p></div></div>
+    <div class="grid stats">${stat('TOTAL BONUS',money(total),'✦')}${stat('SUDAH DIBAYAR',money(paid),'↗')}${stat('SISA BELUM DIBAYAR',money(unpaid),'◷')}${stat('JUMLAH PEMBAYARAN',state.payments.length,'▤')}</div>
+    ${admin?`<div class="card"><div class="card-head"><div><h3>Catat pembayaran baru</h3><p>Nominal tidak boleh melebihi sisa bonus tersedia.</p></div></div><form id="paymentForm"><div class="form-grid"><div class="field"><label>Tanggal pembayaran</label><input id="payDate" type="date" value="${today()}" required></div><div class="field"><label>Nominal pembayaran</label><input id="payAmount" inputmode="numeric" placeholder="Contoh: 500.000" required></div><div class="field"><label>Periode mulai (opsional)</label><input id="payStart" type="date"></div><div class="field"><label>Periode sampai (opsional)</label><input id="payEnd" type="date"></div><div class="field full"><label>Catatan</label><input id="payNote" maxlength="500" placeholder="Keterangan pembayaran"></div></div><button class="btn btn-primary" type="submit" ${unpaid<=0?'disabled':''}>Simpan Pembayaran</button></form></div>`:''}
+    <div class="card"><div class="card-head"><div><h3>Riwayat pencairan</h3><p>Semua pembayaran yang tercatat.</p></div></div>${paymentTable(state.payments)}</div>`;
+    const amt=$('payAmount');amt?.addEventListener('input',()=>fmtInput(amt));$('paymentForm')?.addEventListener('submit',async e=>{e.preventDefault();const amount=rawMoney(amt.value);if(!amount||amount>unpaid)return toast('Nominal tidak valid atau melebihi sisa bonus.','error');const btn=e.submitter;btn.disabled=true;const {error}=await db.from('payments').insert({payment_date:$('payDate').value,amount,period_start:$('payStart').value||null,period_end:$('payEnd').value||null,note:$('payNote').value.trim()});btn.disabled=false;if(error)return toast(error.message,'error');await logAction('Mencatat pembayaran bonus','payments',null,{amount});toast('Pembayaran berhasil dicatat.');await refresh()});
+  }
+  function paymentTable(rows){if(!rows.length)return '<div class="empty">Belum ada pembayaran.</div>';return `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nominal</th><th>Periode</th><th>Catatan</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${dateFmt(p.payment_date)}</td><td><strong style="color:#83e0b5">${money(p.amount)}</strong></td><td>${p.period_start||p.period_end?`${dateFmt(p.period_start)} – ${dateFmt(p.period_end)}`:'-'}</td><td>${esc(p.note||'-')}</td></tr>`).join('')}</tbody></table></div>`}
+  function renderStores(){if(state.profile.role!=='admin')return; $('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">MASTER DATA</div><h1>Kelola toko</h1><p>Tambah dan atur daftar toko yang tersedia pada transaksi.</p></div></div><div class="split"><div class="card"><div class="card-head"><h3>Daftar toko</h3></div>${masterTable(state.stores,'store')}</div><div class="card"><div class="card-head"><h3>Tambah toko</h3></div><form id="storeForm"><div class="field"><label>Nama toko</label><input id="storeName" required maxlength="120" placeholder="Nama toko"></div><div class="field"><label>Alamat (opsional)</label><textarea id="storeAddress" placeholder="Alamat toko"></textarea></div><button class="btn btn-primary" type="submit">Tambah toko</button></form></div></div>`; $('storeForm').addEventListener('submit',e=>saveMaster(e,'stores',{name:$('storeName').value.trim(),address:$('storeAddress').value.trim()||null}));bindMasterToggle('stores')}
+  function renderProducts(){if(state.profile.role!=='admin')return; $('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">MASTER DATA</div><h1>Jenis produk</h1><p>Kelola kategori produk yang dapat dipilih saat input transaksi.</p></div></div><div class="split"><div class="card"><div class="card-head"><h3>Daftar produk</h3></div>${masterTable(state.products,'product')}</div><div class="card"><div class="card-head"><h3>Tambah produk</h3></div><form id="productForm"><div class="field"><label>Nama produk</label><input id="productName" required maxlength="120" placeholder="Contoh: Smartphone"></div><button class="btn btn-primary" type="submit">Tambah produk</button></form></div></div>`;$('productForm').addEventListener('submit',e=>saveMaster(e,'products',{name:$('productName').value.trim()}));bindMasterToggle('products')}
+  function masterTable(rows,type){if(!rows.length)return '<div class="empty">Belum ada data.</div>';return `<div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.name)}</strong>${r.address?`<div class="small muted">${esc(r.address)}</div>`:''}</td><td>${r.is_active?statusPill('Aktif'):statusPill('Nonaktif')}</td><td><button class="btn btn-ghost" data-toggle="${type}" data-id="${r.id}" data-active="${r.is_active}" style="padding:6px 9px;font-size:10px">${r.is_active?'Nonaktifkan':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table></div>`}
+  async function saveMaster(e,table,payload){e.preventDefault();const {error}=await db.from(table).insert(payload);if(error)return toast(error.message,'error');await logAction('Menambahkan data master',table,null,payload);toast('Data berhasil ditambahkan.');await refresh()}
+  function bindMasterToggle(table){document.querySelectorAll(`[data-toggle="${table==='stores'?'store':'product'}"]`).forEach(b=>b.addEventListener('click',async()=>{const {error}=await db.from(table).update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.id);if(error)return toast(error.message,'error');await refresh()}))}
+  function renderMembers(){if(state.profile.role!=='admin')return;const pending=state.profiles.filter(p=>p.account_status==='pending');$('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">ACCESS CONTROL</div><h1>Pendaftaran orang toko</h1><p>Periksa pendaftaran dan berikan akses hanya kepada akun yang sesuai.</p></div></div><div class="grid stats">${stat('MENUNGGU',pending.length,'◷')}${stat('DISETUJUI',state.profiles.filter(p=>p.account_status==='approved'&&p.role==='recipient').length,'✓')}${stat('DITOLAK',state.profiles.filter(p=>p.account_status==='rejected').length,'×')}${stat('DITANGGUHKAN',state.profiles.filter(p=>p.account_status==='suspended').length,'Ⅱ')}</div><div class="card"><div class="card-head"><h3>Semua akun</h3></div>${!state.profiles.length?'<div class="empty">Belum ada akun terdaftar.</div>':`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Kontak</th><th>Rekening</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${state.profiles.map(p=>`<tr><td><strong>${esc(p.full_name||'-')}</strong><div class="small muted">${esc(p.id)}</div></td><td>${esc(p.whatsapp||'-')}<div class="small muted">${esc(p.id)}</div></td><td>${esc(p.bank_name||'-')}<div class="small muted">${esc(p.bank_account_name||'-')} · ${esc(p.bank_account_number||'-')}</div></td><td>${statusPill(p.account_status)}</td><td>${p.role==='admin'?'<span class="muted">Admin</span>':`<div class="actions">${p.account_status!=='approved'?`<button class="btn btn-primary" data-status="approved" data-id="${p.id}" style="padding:6px 9px;font-size:10px">Setujui</button>`:''}${p.account_status!=='rejected'?`<button class="btn btn-danger" data-status="rejected" data-id="${p.id}" style="padding:6px 9px;font-size:10px">Tolak</button>`:''}${p.account_status!=='suspended'?`<button class="btn btn-ghost" data-status="suspended" data-id="${p.id}" style="padding:6px 9px;font-size:10px">Suspend</button>`:`<button class="btn btn-ghost" data-status="approved" data-id="${p.id}" style="padding:6px 9px;font-size:10px">Aktifkan</button>`}</div>`}</td></tr>`).join('')}</tbody></table></div>`}</div>`;document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm(`Ubah status akun menjadi ${b.dataset.status}?`))return;const {error}=await db.from('profiles').update({account_status:b.dataset.status}).eq('id',b.dataset.id);if(error)return toast(error.message,'error');await logAction('Mengubah status akun','profiles',b.dataset.id,{status:b.dataset.status});toast('Status akun diperbarui.');await refresh()}))}
+  function renderSettings(){if(state.profile.role!=='admin')return;const s=state.settings;$('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">BUSINESS RULES</div><h1>Pengaturan komisi</h1><p>Aturan yang disimpan di sini hanya berlaku untuk transaksi baru.</p></div></div><div class="card" style="max-width:650px"><div class="card-head"><h3>Aturan komisi aktif</h3></div>${s?`<div class="grid stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">${stat('MEMBER',(Number(s.member_rate??s.commission_rate)*100).toLocaleString('id-ID')+'%','％')}${stat('NEW MEMBER',(Number(s.new_member_rate??0.005)*100).toLocaleString('id-ID')+'%','％')}${stat('FAKTOR PROMO',(Number(s.promo_factor)*100).toLocaleString('id-ID')+'%','％')}</div>`:'<div class="notice warn">Pengaturan belum tersedia.</div>'}<form id="settingForm"><div class="field"><label>Komisi Member (%)</label><input id="memberRate" type="number" min="0" max="100" step="0.01" value="${s?Number(s.member_rate??s.commission_rate)*100:0.3}" required></div><div class="field"><label>Komisi New Member / Pengajuan Baru (%)</label><input id="newMemberRate" type="number" min="0" max="100" step="0.01" value="${s?Number(s.new_member_rate??0.005)*100:0.5}" required></div><div class="field"><label>Faktor pengakuan transaksi promo (%)</label><input id="promoFactor" type="number" min="0" max="100" step="1" value="${s?Number(s.promo_factor)*100:60}" required></div><div class="notice">Contoh nominal Rp10.000.000: Member menghasilkan Rp30.000 tanpa promo atau Rp18.000 dengan promo. New Member menghasilkan Rp50.000 tanpa promo atau Rp30.000 dengan promo.</div><button class="btn btn-primary" type="submit">Simpan aturan baru</button></form></div>`;$('settingForm').addEventListener('submit',async e=>{e.preventDefault();const member=Number($('memberRate').value),newMember=Number($('newMemberRate').value),factor=Number($('promoFactor').value);if([member,newMember,factor].some(v=>v<0||v>100))return toast('Persentase harus antara 0 sampai 100.','error');const {error}=await db.from('commission_settings').insert({commission_rate:member/100,member_rate:member/100,new_member_rate:newMember/100,promo_factor:factor/100,setting_name:'Pengaturan '+new Date().toLocaleString('id-ID')});if(error)return toast(error.message,'error');await logAction('Mengubah pengaturan komisi','commission_settings',null,{member,newMember,factor});toast('Aturan baru tersimpan dan berlaku untuk transaksi berikutnya.');await refresh()})}
+  function announcementList(rows){if(!rows.length)return '<div class="empty">Belum ada pengumuman.</div>';return rows.map(a=>`<div style="padding:13px 0;border-bottom:1px solid var(--line)"><strong>${esc(a.title)}</strong><div class="small muted" style="margin:3px 0 7px">${new Date(a.created_at).toLocaleString('id-ID')}</div><div style="white-space:pre-wrap;color:#c7d0d8">${esc(a.content)}</div></div>`).join('')}
+  function renderAnnouncements(){const admin=state.profile.role==='admin';$('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">UPDATES</div><h1>Pengumuman</h1><p>${admin?'Bagikan informasi kepada orang toko.':'Informasi terbaru dari Admin.'}</p></div></div>${admin?`<div class="card"><div class="card-head"><h3>Buat pengumuman</h3></div><form id="announcementForm"><div class="field"><label>Judul</label><input id="annTitle" required maxlength="150"></div><div class="field"><label>Isi pengumuman</label><textarea id="annContent" required maxlength="5000"></textarea></div><button class="btn btn-primary" type="submit">Terbitkan pengumuman</button></form></div>`:''}<div class="card"><div class="card-head"><h3>Daftar pengumuman</h3></div>${announcementList(state.announcements)}</div>`;$('announcementForm')?.addEventListener('submit',async e=>{e.preventDefault();const payload={title:$('annTitle').value.trim(),content:$('annContent').value.trim(),created_by:state.user.id};const {error}=await db.from('announcements').insert(payload);if(error)return toast(error.message,'error');await logAction('Membuat pengumuman','announcements',null,{title:payload.title});toast('Pengumuman diterbitkan.');await refresh()})}
+  async function renderLogs(){if(state.profile.role!=='admin')return;const {data,error}=await db.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);$('pageContent').innerHTML=`<div class="page-head"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Log aktivitas</h1><p>Catatan aktivitas pengelolaan aplikasi.</p></div></div><div class="card">${error?`<div class="notice warn">${esc(error.message)}</div>`:!data?.length?'<div class="empty">Belum ada aktivitas.</div>':`<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Aksi</th><th>Jenis data</th><th>ID</th><th>Detail</th></tr></thead><tbody>${data.map(l=>`<tr><td>${new Date(l.created_at).toLocaleString('id-ID')}</td><td>${esc(l.action)}</td><td>${esc(l.entity_type||'-')}</td><td>${esc(l.entity_id||'-')}</td><td>${esc(JSON.stringify(l.details))}</td></tr>`).join('')}</tbody></table></div>`}</div>`}
+  function bindGo(){document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>renderPage(b.dataset.go)))}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>renderPage(b.dataset.page)));
+  $('menuBtn').addEventListener('click',()=>{$('sidebar').classList.add('open');$('menuOverlay').classList.add('show')});$('menuOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('menuOverlay').classList.remove('show')});
+  $('switchAuth').addEventListener('click',()=>{const registering=$('loginForm').classList.contains('hidden');$('loginForm').classList.toggle('hidden',!registering);$('registerForm').classList.toggle('hidden',registering);$('authTitle').textContent=registering?'Selamat datang kembali':'Daftar akun orang toko';$('authSubtitle').textContent=registering?'Masuk untuk melihat dashboard insentif.':'Isi data dengan benar. Akses diberikan setelah disetujui Admin.';$('switchText').textContent=registering?'Belum punya akun?':'Sudah punya akun?';$('switchAuth').textContent=registering?'Daftar orang toko':'Masuk';hideAuthAlert()});
+  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();hideAuthAlert();setBusy(e.currentTarget,true);const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});setBusy(e.currentTarget,false);if(error)return showAuthAlert(error.message);try{const ok=await loadProfile(data.user);if(ok)toast('Berhasil masuk.')}catch(err){await db.auth.signOut();showAuthAlert(err.message)}});
+  $('registerForm').addEventListener('submit',async e=>{e.preventDefault();hideAuthAlert();setBusy(e.currentTarget,true);const meta={full_name:$('regName').value.trim(),whatsapp:$('regWhatsapp').value.trim(),bank_name:$('regBank').value.trim(),bank_account_name:$('regBankName').value.trim(),bank_account_number:$('regBankNumber').value.trim()};const {data,error}=await db.auth.signUp({email:$('regEmail').value.trim(),password:$('regPassword').value,options:{data:meta}});setBusy(e.currentTarget,false);if(error)return showAuthAlert(error.message);if(data.session){await db.auth.signOut()}showAuthAlert('Pendaftaran berhasil dikirim. Tunggu persetujuan Admin sebelum masuk ke dashboard. Jika konfirmasi email aktif, periksa email untuk verifikasi.','success');e.currentTarget.reset()});
+  $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();state.user=null;state.profile=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('loginForm').reset();toast('Kamu sudah keluar.')});
+  db.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT')return;if(session&&!state.profile){try{await loadProfile(session.user)}catch(e){console.error(e);showAuthAlert(e.message)}}});
+  (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await loadProfile(session.user)}catch(e){console.error(e);showAuthAlert(e.message)}}})();
+})();
+</script>
+</body>
+</html>
